@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>User Auth</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <div class="card" id="auth-card">
+      <div class="tabs">
+        <button id="tab-register" class="active">Register</button>
+        <button id="tab-login">Login</button>
+      </div>
+
+      <form id="register-form" class="form">
+        <h2>Create account</h2>
+        <input name="full_name" placeholder="Full name" required />
+        <input name="email" placeholder="Email" type="email" required />
+        <input name="phone" placeholder="Phone" />
+        <input name="username" placeholder="Username" required />
+        <div class="pw-row">
+          <input name="password" placeholder="Password" type="password" required minlength="8" />
+          <button type="button" class="toggle-pw">Show</button>
+        </div>
+        <div class="pw-row">
+          <input name="confirm_password" placeholder="Confirm password" type="password" required />
+          <button type="button" class="toggle-pw">Show</button>
+        </div>
+        <div class="actions">
+          <button id="register-btn" type="submit">Register</button>
+          <button id="reset-btn" type="reset" class="btn-link">Reset</button>
+        </div>
+      </form>
+
+      <form id="login-form" class="form hidden">
+        <h2>Welcome back</h2>
+        <input name="identifier" placeholder="Email or Username" required />
+        <div class="pw-row">
+          <input name="password" placeholder="Password" type="password" required />
+          <button type="button" class="toggle-pw">Show</button>
+        </div>
+        <label class="remember"><input type="checkbox" name="remember" /> Remember me</label>
+        <div class="actions">
+          <button id="login-btn" type="submit">Login</button>
+        </div>
+      </form>
+
+      <div id="toast" class="toast hidden"></div>
+    </div>
+
+    <div id="dashboard" class="card hidden">
+      <h2>Dashboard</h2>
+      <div id="profile"></div>
+      <div class="actions">
+        <button id="logout-btn">Logout</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

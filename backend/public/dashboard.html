@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - My Full Stack App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            color: #f8fafc;
+        }
+
+        header {
+            background: rgba(15, 23, 42, 0.95);
+            padding: 1rem 2rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        nav {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a,
+        .nav-links button,
+        .sidebar-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            color: #e2e8f0;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(226, 232, 240, 0.12);
+            padding: 0.75rem 1rem;
+            border-radius: 18px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.25s ease, transform 0.18s ease, border-color 0.25s ease;
+            font-size: 0.95rem;
+            min-height: 44px;
+            line-height: 1;
+        }
+
+        .nav-links a:hover,
+        .nav-links button:hover,
+        .sidebar-link:hover {
+            background: rgba(56, 189, 248, 0.12);
+            border-color: rgba(56, 189, 248, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .menu-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.6rem;
+            height: 1.6rem;
+            border-radius: 12px;
+            background: rgba(56, 189, 248, 0.16);
+            color: #38bdf8;
+            font-size: 1rem;
+        }
+
+        .page-container {
+            max-width: 1440px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .hero-card {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 32px 80px rgba(15, 23, 42, 0.25);
+        }
+
+        .hero-card h1 {
+            font-size: clamp(2rem, 3vw, 3rem);
+            margin-bottom: 0.75rem;
+        }
+
+        .hero-card p {
+            color: #cbd5e1;
+            margin-bottom: 1.75rem;
+            line-height: 1.8;
+            max-width: 900px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-card {
+            background: rgba(148, 163, 184, 0.08);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+            border-radius: 18px;
+            padding: 1.5rem;
+        }
+
+        .stat-card h2 {
+            font-size: 1.25rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .stat-card strong {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 0.3rem;
+            color: #f8fafc;
+        }
+
+        .welcome-card {
+            margin-top: 2rem;
+            padding: 1.75rem;
+            background: rgba(31, 41, 55, 0.85);
+            border-radius: 20px;
+            border: 1px solid rgba(148, 163, 184, 0.12);
+        }
+
+        .welcome-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.7rem;
+        }
+
+        .desktop-only {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .burger-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            border: 1px solid rgba(226, 232, 240, 0.18);
+            background: rgba(255, 255, 255, 0.08);
+            color: #f8fafc;
+            font-size: 1.35rem;
+            cursor: pointer;
+            margin-right: 1rem;
+        }
+
+        .sidebar-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+            z-index: 20;
+        }
+
+        .sidebar-backdrop.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .sidebar {
+            position: fixed;
+            inset: 0 auto auto 0;
+            width: min(280px, 80vw);
+            max-width: 280px;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.98);
+            transform: translateX(-110%);
+            transition: transform 0.3s ease;
+            padding: 1.5rem 1.25rem;
+            z-index: 30;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .sidebar-link {
+            width: 100%;
+        }
+
+        .sidebar-close {
+            align-self: flex-end;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(226, 232, 240, 0.18);
+            color: #f8fafc;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .sidebar-close {
+            margin-left: auto;
+            border: none;
+            color: #f8fafc;
+            background: transparent;
+            font-size: 1.75rem;
+            cursor: pointer;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .sidebar-link,
+        .nav-item {
+            background: transparent;
+            border: 1px solid rgba(226, 232, 240, 0.18);
+            color: #e2e8f0;
+            padding: 0.85rem 1rem;
+            border-radius: 999px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .sidebar-link:hover,
+        .nav-item:hover {
+            background: rgba(226, 232, 240, 0.08);
+            transform: translateY(-1px);
+        }
+
+        .section-hidden {
+            display: none;
+        }
+
+        .users-card {
+            margin-top: 2rem;
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+            border-radius: 24px;
+            padding: 2rem;
+        }
+
+        .users-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .users-header h2 {
+            font-size: 1.45rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .users-header p {
+            color: #94a3b8;
+            margin: 0;
+        }
+
+        .users-grid {
+            display: grid;
+            grid-template-columns: 1.7fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .table-panel,
+        .form-panel {
+            background: rgba(30, 41, 59, 0.95);
+            border-radius: 20px;
+            border: 1px solid rgba(148, 163, 184, 0.12);
+            padding: 1.5rem;
+        }
+
+        .table-scroll {
+            max-height: 420px;
+            overflow: auto;
+        }
+
+        .user-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 100%;
+        }
+
+        .user-table th,
+        .user-table td {
+            padding: 0.85rem 0.75rem;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+            text-align: left;
+            color: #e2e8f0;
+            white-space: nowrap;
+        }
+
+        .user-table th {
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #94a3b8;
+            font-size: 0.82rem;
+        }
+
+        .user-table tbody tr:hover {
+            background: rgba(148, 163, 184, 0.08);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .action-buttons button {
+            padding: 0.55rem 0.85rem;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .action-edit {
+            background: #2563eb;
+            color: white;
+        }
+
+        .action-delete {
+            background: #dc2626;
+            color: white;
+        }
+
+        .action-toggle {
+            background: #14b8a6;
+            color: white;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.35rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+        }
+
+        .badge-admin {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+        }
+
+        .badge-student {
+            background: rgba(6, 182, 212, 0.15);
+            color: #67e8f9;
+        }
+
+        .badge-active {
+            background: rgba(34, 197, 94, 0.15);
+            color: #86efac;
+        }
+
+        .badge-disabled {
+            background: rgba(248, 113, 113, 0.15);
+            color: #fca5a5;
+        }
+
+        .panel-card h3 {
+            margin-bottom: 1rem;
+        }
+
+        .panel-card .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .panel-card label {
+            color: #cbd5e1;
+        }
+
+        .panel-card input {
+            background: rgba(15, 23, 42, 0.9);
+            color: #f8fafc;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+        }
+
+        .panel-card .btn-secondary {
+            background: transparent;
+            border: 1px solid rgba(226, 232, 240, 0.18);
+            color: #e2e8f0;
+        }
+
+        .panel-card .btn-secondary:hover {
+            background: rgba(226, 232, 240, 0.08);
+        }
+
+        .users-header-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .add-user-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.85rem 1.1rem;
+            border-radius: 999px;
+            border: none;
+            background: #22c55e;
+            color: white;
+            font-weight: 700;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .add-user-btn:hover {
+            background: #16a34a;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(34, 197, 94, 0.2);
+        }
+
+        .add-user-btn svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal {
+            width: min(560px, 95vw);
+            background: rgba(15, 23, 42, 0.97);
+            border-radius: 24px;
+            padding: 1.75rem 1.5rem;
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            box-shadow: 0 32px 80px rgba(0, 0, 0, 0.35);
+            animation: modalIn 0.25s ease;
+        }
+
+        @keyframes modalIn {
+            from {
+                transform: translateY(-18px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.35rem;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: #f8fafc;
+            font-size: 1.55rem;
+            cursor: pointer;
+        }
+
+        .modal-body {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .modal-body .form-group {
+            margin-bottom: 0.75rem;
+        }
+
+        .modal-body label {
+            display: block;
+            color: #cbd5e1;
+            margin-bottom: 0.35rem;
+        }
+
+        .modal-body input,
+        .modal-body select {
+            width: 100%;
+            padding: 0.85rem;
+            border-radius: 14px;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            background: rgba(15, 23, 42, 0.95);
+            color: #f8fafc;
+            font-size: 0.97rem;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: linear-gradient(45deg, transparent 50%, rgba(248, 250, 252, 0.85) 50%), linear-gradient(135deg, rgba(248, 250, 252, 0.85) 50%, transparent 50%);
+            background-position: calc(100% - 1rem) calc(50% - 3px), calc(100% - 0.65rem) calc(50% - 3px);
+            background-size: 8px 8px, 8px 8px;
+            background-repeat: no-repeat;
+        }
+
+        .modal-body select {
+            padding-right: 2.5rem;
+            cursor: pointer;
+        }
+
+        .modal-body input:focus,
+        .modal-body select:focus {
+            outline: none;
+            border-color: rgba(56, 189, 248, 0.8);
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.08);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .modal-actions .btn {
+            min-width: 120px;
+            padding: 0.9rem 1.25rem;
+            border-radius: 999px;
+            font-weight: 600;
+            box-shadow: 0 18px 35px rgba(15, 23, 42, 0.12);
+            transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .modal-actions .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .modal-actions .btn-primary {
+            background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+            color: #fff;
+            border: 1px solid transparent;
+        }
+
+        .modal-actions .btn-primary:hover {
+            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+            box-shadow: 0 20px 40px rgba(14, 165, 233, 0.2);
+        }
+
+        .modal-actions .btn-secondary {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(203, 213, 225, 0.16);
+            color: #e2e8f0;
+        }
+
+        .modal-actions .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+        }
+
+        .status-message {
+            margin-top: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .status-message.success {
+            color: #7dd3fc;
+        }
+
+        .status-message.error {
+            color: #fca5a5;
+        }
+
+        .toast-container {
+            position: fixed;
+            right: 1.25rem;
+            bottom: 1.25rem;
+            display: grid;
+            gap: 0.75rem;
+            z-index: 1200;
+            max-width: 320px;
+        }
+
+        .toast {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 1.15rem;
+            border-radius: 16px;
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            color: #e2e8f0;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+            animation: toastSlideIn 0.28s ease;
+        }
+
+        .toast-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            color: inherit;
+            font-size: 1.1rem;
+        }
+
+        .toast-content {
+            min-width: 0;
+            display: block;
+            color: inherit;
+            font-size: 0.95rem;
+            line-height: 1.35;
+            overflow-wrap: anywhere;
+        }
+
+        .toast.success {
+            border-color: #38bdf8;
+            background: linear-gradient(180deg, rgba(14, 165, 233, 0.15), rgba(15, 23, 42, 0.96));
+        }
+
+        .toast.error {
+            border-color: #fb7185;
+            background: linear-gradient(180deg, rgba(248, 113, 113, 0.15), rgba(15, 23, 42, 0.96));
+        }
+
+        .toast button {
+            background: transparent;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .confirm-modal {
+            max-width: 460px;
+        }
+
+        .confirm-modal .modal-body {
+            padding-top: 0;
+        }
+
+        .confirm-modal .modal-body p {
+            color: #e2e8f0;
+            line-height: 1.65;
+            margin: 0;
+            font-size: 0.97rem;
+        }
+
+        @keyframes toastSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 940px) {
+            .users-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links.desktop-only {
+                display: none;
+            }
+        }
+
+        .welcome-card p {
+            color: #cbd5e1;
+            line-height: 1.8;
+        }
+
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .tag {
+            padding: 0.65rem 1rem;
+            border-radius: 999px;
+            background: rgba(99, 102, 241, 0.18);
+            color: #e2e8f0;
+            font-size: 0.9rem;
+        }
+
+        .dashboard-footer {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border-radius: 18px;
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+            text-align: center;
+            color: #cbd5e1;
+        }
+
+        .dashboard-footer span {
+            color: #38bdf8;
+            font-weight: 700;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <nav>
+            <div class="nav-left">
+                <button class="burger-button" id="burgerButton" aria-label="Open menu">☰</button>
+                <div class="logo">MyApp Dashboard</div>
+            </div>
+            <div class="nav-links desktop-only">
+                <button class="nav-item" data-section="dashboard"><span class="menu-icon">🏠</span>Dashboard</button>
+                <button class="nav-item" data-section="users"><span class="menu-icon">👥</span>Users</button>
+                <button class="nav-item" id="logoutButton"><span class="menu-icon">⏻</span>Logout</button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <aside class="sidebar" id="sidebar">
+        <button class="sidebar-close" id="sidebarClose">×</button>
+        <nav class="sidebar-nav">
+            <button class="sidebar-link" data-section="dashboard"><span class="menu-icon">🏠</span>Dashboard</button>
+            <button class="sidebar-link" data-section="users"><span class="menu-icon">👥</span>Users</button>
+            <button class="sidebar-link" data-section="hentian"><span class="menu-icon">📍</span>Hentian</button>
+            <button class="sidebar-link" id="sidebarLogout"><span class="menu-icon">⏻</span>Logout</button>
+        </nav>
+    </aside>
+
+    <main class="page-container">
+        <section class="hero-card" id="dashboardSection">
+            <h1>Welcome back, <span id="userName">User</span>!</h1>
+            <p>This is your dashboard. From here you can manage your account, view profile details, and navigate to the
+                web app pages.</p>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h2>Account</h2>
+                    <strong id="userEmail">email@example.com</strong>
+                    <p>Logged in with your registered email address.</p>
+                </div>
+                <div class="stat-card">
+                    <h2>Username</h2>
+                    <strong id="userUsername">username</strong>
+                    <p>Your unique public handle on the app.</p>
+                </div>
+                <div class="stat-card">
+                    <h2>Member Since</h2>
+                    <strong id="memberSince">2026</strong>
+                    <p>Your account creation details.</p>
+                </div>
+                <div class="stat-card admin-only" id="activeUsersCard" style="display:none;">
+                    <h2>Active Users</h2>
+                    <strong id="activeUserCount">0</strong>
+                    <p>Total number of active user accounts.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="users-card section-hidden" id="usersSection">
+            <div class="users-header">
+                <div>
+                    <h2>User Management</h2>
+                    <p>View all registered users and manage accounts from here.</p>
+                </div>
+                <div class="users-header-actions">
+
+                    <!-- SEARCH INPUT -->
+                    <input type="text" id="searchUser" placeholder="Search user..." style="
+            padding: 0.85rem 1rem;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            background: rgba(15, 23, 42, 0.95);
+            color: #fff;
+            min-width: 250px;
+            outline: none;
+        " />
+
+                    <button class="btn add-user-btn" id="addUserButton">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                        Add User
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-panel">
+                <div class="table-scroll">
+                    <table class="user-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Username</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Phone</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="users-card section-hidden" id="hentianSection">
+
+            <div class="users-header">
+
+                <div>
+                    <h2>Hentian Management</h2>
+                    <p>Manage all hentian location and Google Maps link.</p>
+                </div>
+
+                <div class="users-header-actions">
+
+                    <button class="btn add-user-btn" id="addHentianButton">
+                        + Add Hentian
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="table-panel">
+
+                <div class="table-scroll">
+
+                    <table class="user-table">
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nama Hentian</th>
+                                <th>Location</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="hentianTableBody">
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <div class="modal-backdrop" id="userModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <div class="modal" id="userModal">
+                <div class="modal-header">
+                    <h3 id="modalTitle">Add User</h3>
+                    <button class="modal-close" id="modalClose" aria-label="Close modal">×</button>
+                </div>
+                <form id="userForm">
+                    <input type="hidden" id="editUserId" value="" />
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label for="modalUserFullName">Full Name</label>
+                            <input type="text" id="modalUserFullName" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="modalUserEmail">Email</label>
+                            <input type="email" id="modalUserEmail" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="modalUserUsername">Username</label>
+                            <input type="text" id="modalUserUsername" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="modalUserPhone">Phone</label>
+                            <input type="tel" id="modalUserPhone" />
+                        </div>
+                        <div class="form-group">
+                            <label for="modalUserRole">Role</label>
+                            <select id="modalUserRole">
+                                <option value="student">Student</option>
+                                <option value="admin">Admin</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="modalUserActive">Status</label>
+                            <select id="modalUserActive">
+                                <option value="1">Active</option>
+                                <option value="0">Disabled</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="modalUserPassword">Password</label>
+                            <input type="password" id="modalUserPassword" placeholder="Leave blank when editing" />
+                        </div>
+                        <div class="form-group">
+                            <label for="modalUserConfirmPassword">Confirm Password</label>
+                            <input type="password" id="modalUserConfirmPassword"
+                                placeholder="Leave blank when editing" />
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" id="cancelEdit">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save</button>
+                    </div>
+                    <div class="status-message" id="userStatus"></div>
+                </form>
+            </div>
+        </div>
+
+        <div class="modal-backdrop" id="confirmBackdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+            <div class="modal confirm-modal" id="confirmModal">
+                <div class="modal-header">
+                    <h3 id="confirmTitle">Confirm Delete</h3>
+                    <button class="modal-close" id="confirmClose" aria-label="Close modal">×</button>
+                </div>
+                <div class="modal-body">
+                    <p>Delete this user permanently? This action cannot be undone.</p>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="confirmCancel">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="confirmDeleteButton">Delete</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="toast-container" id="toastContainer"></div>
+
+        <section class="welcome-card">
+            <h3>Your Dashboard Menu</h3>
+            <p>Use the menu to quickly jump to the homepage, profile page, or sign out. This page is the new central
+                place for your authenticated experience.</p>
+            <div class="tag-list">
+                <span class="tag">Quick Actions</span>
+                <span class="tag">User Settings</span>
+                <span class="tag">Account Status</span>
+                <span class="tag">Notifications</span>
+            </div>
+        </section>
+
+        <div class="dashboard-footer">
+            <p>Need more features? Add profile editing, API data widgets, or team dashboards next.</p>
+            <p>Signed in as <span id="footerUser">user@example.com</span></p>
+        </div>
+    </main>
+
+    <script>
+        const token = localStorage.getItem('token');
+        const userNameEl = document.getElementById('userName');
+        const userEmailEl = document.getElementById('userEmail');
+        const userUsernameEl = document.getElementById('userUsername');
+        const footerUserEl = document.getElementById('footerUser');
+        const activeUsersCard = document.getElementById('activeUsersCard');
+        const activeUserCount = document.getElementById('activeUserCount');
+        const logoutButton = document.getElementById('logoutButton');
+        let currentUserRole = 'student';
+
+        if (!token) {
+            window.location.href = '/login';
+        }
+
+        const rawUser = localStorage.getItem('user');
+        if (rawUser) {
+            try {
+                const user = JSON.parse(rawUser);
+                userNameEl.textContent = user.full_name || user.username || 'User';
+                userEmailEl.textContent = user.email || 'email@example.com';
+                userUsernameEl.textContent = user.username || 'username';
+                footerUserEl.textContent = user.email || 'user@example.com';
+                currentUserRole = user.role || 'student';
+            } catch (err) {
+                console.warn('Unable to parse stored user data', err);
+            }
+        }
+
+        const sidebar = document.getElementById('sidebar');
+        const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+        const burgerButton = document.getElementById('burgerButton');
+        const sidebarClose = document.getElementById('sidebarClose');
+        const sidebarLogout = document.getElementById('sidebarLogout');
+        const sectionButtons = document.querySelectorAll('[data-section]');
+        const dashboardSection = document.getElementById('dashboardSection');
+        const usersSection = document.getElementById('usersSection');
+        const usersTableBody = document.getElementById('usersTableBody');
+        const addUserButton = document.getElementById('addUserButton');
+        const searchUser = document.getElementById('searchUser');
+        let allUsers = [];
+        const userModalBackdrop = document.getElementById('userModalBackdrop');
+        const userModal = document.getElementById('userModal');
+        const modalClose = document.getElementById('modalClose');
+        const userForm = document.getElementById('userForm');
+        const editUserId = document.getElementById('editUserId');
+        const userFullName = document.getElementById('modalUserFullName');
+        const userEmail = document.getElementById('modalUserEmail');
+        const userUsername = document.getElementById('modalUserUsername');
+        const userPhone = document.getElementById('modalUserPhone');
+        const userRole = document.getElementById('modalUserRole');
+        const userActive = document.getElementById('modalUserActive');
+        const userPassword = document.getElementById('modalUserPassword');
+        const userConfirmPassword = document.getElementById('modalUserConfirmPassword');
+        const userStatus = document.getElementById('userStatus');
+        const modalTitle = document.getElementById('modalTitle');
+        const cancelEdit = document.getElementById('cancelEdit');
+        const confirmBackdrop = document.getElementById('confirmBackdrop');
+        const confirmClose = document.getElementById('confirmClose');
+        const confirmCancel = document.getElementById('confirmCancel');
+        const confirmDeleteButton = document.getElementById('confirmDeleteButton');
+        let pendingDeleteUserId = null;
+
+        const sections = {
+            dashboard: dashboardSection,
+            users: usersSection,
+        };
+
+        function openSidebar() {
+            sidebar.classList.add('open');
+            sidebarBackdrop.classList.add('open');
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove('open');
+            sidebarBackdrop.classList.remove('open');
+        }
+
+        function showSection(key) {
+            Object.values(sections).forEach(section => section.classList.add('section-hidden'));
+            if (sections[key]) {
+                sections[key].classList.remove('section-hidden');
+            }
+            closeSidebar();
+        }
+
+        burgerButton.addEventListener('click', openSidebar);
+        sidebarClose.addEventListener('click', closeSidebar);
+        sidebarBackdrop.addEventListener('click', closeSidebar);
+        sidebarLogout.addEventListener('click', () => logoutButton.click());
+        addUserButton.addEventListener('click', () => openModal());
+        modalClose.addEventListener('click', closeModal);
+        /*userModalBackdrop.addEventListener('click', (event) => {
+            if (event.target === userModalBackdrop) closeModal();
+        });*/
+
+        sectionButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const section = button.getAttribute('data-section');
+                showSection(section);
+            });
+        });
+
+        cancelEdit.addEventListener('click', closeModal);
+
+        function setStatus(message, type = 'success') {
+            userStatus.textContent = message;
+            userStatus.className = `status-message ${type}`;
+            if (message) {
+                setTimeout(() => {
+                    userStatus.textContent = '';
+                    userStatus.className = 'status-message';
+                }, 4000);
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const toastContainer = document.getElementById('toastContainer');
+            const icon = type === 'error' ? '⚠️' : '✔️';
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <span class="toast-icon" aria-hidden="true">${icon}</span>
+                <span class="toast-content">${message}</span>
+                <button type="button" aria-label="Dismiss toast">×</button>
+            `;
+            const closeButton = toast.querySelector('button');
+            closeButton.addEventListener('click', () => toast.remove());
+            toastContainer.appendChild(toast);
+            setTimeout(() => toast.remove(), 4500);
+        }
+
+        function openModal(user = null) {
+            if (user) {
+                editUserId.value = user.id;
+                userFullName.value = user.full_name;
+                userEmail.value = user.email;
+                userUsername.value = user.username;
+                userPhone.value = user.phone || '';
+                userRole.value = user.role || 'student';
+                userActive.value = user.is_active ? '1' : '0';
+                userPassword.value = '';
+                userConfirmPassword.value = '';
+                modalTitle.textContent = 'Edit User';
+            } else {
+                resetForm();
+                modalTitle.textContent = 'Add User';
+            }
+            userModalBackdrop.classList.add('open');
+            userModal.focus();
+        }
+
+        function closeModal() {
+            userModalBackdrop.classList.remove('open');
+            resetForm();
+        }
+
+        function renderUsers(users) {
+
+            // NO DATA FOUND
+            if (users.length === 0) {
+
+                usersTableBody.innerHTML = `
+            <tr>
+                <td colspan="9" style="
+                    text-align:center;
+                    padding: 2rem;
+                    color:#94a3b8;
+                    font-size: 1rem;
+                ">
+                    No information found
+                </td>
+            </tr>
+        `;
+                return;
+            }
+
+            usersTableBody.innerHTML = users.map(user => `
+                <tr>
+                    <td>${user.id}</td>
+                    <td>${user.full_name}</td>
+                    <td>${user.email}</td>
+                    <td>${user.username}</td>
+                    <td><span class="badge ${user.role === 'admin' ? 'badge-admin' : 'badge-student'}">${user.role}</span></td>
+                    <td><span class="badge ${user.is_active ? 'badge-active' : 'badge-disabled'}">${user.is_active ? 'Active' : 'Disabled'}</span></td>
+                    <td>${user.phone || '-'}</td>
+                    <td>${new Date(user.created_at).toLocaleDateString()}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-edit" onclick="openModal({ id: ${user.id}, full_name: '${escapeHtml(user.full_name)}', email: '${escapeHtml(user.email)}', username: '${escapeHtml(user.username)}', phone: '${escapeHtml(user.phone || '')}', role: '${user.role}', is_active: ${user.is_active ? 1 : 0} })">Edit</button>
+                            <button class="action-toggle" onclick="toggleActive(${user.id}, ${user.is_active ? 0 : 1}, '${escapeHtml(user.full_name)}', '${escapeHtml(user.email)}', '${escapeHtml(user.username)}', '${user.role}', '${escapeHtml(user.phone || '')}')">${user.is_active ? 'Disable' : 'Enable'}</button>
+                            <button class="action-delete" onclick="deleteUser(${user.id})">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateActiveUserCount(users) {
+            if (currentUserRole !== 'admin') {
+                activeUsersCard.style.display = 'none';
+                return;
+            }
+            const count = users.filter(user => user.is_active).length;
+            activeUserCount.textContent = count;
+            activeUsersCard.style.display = 'block';
+        }
+
+        function getAuthHeaders() {
+            return {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+            };
+        }
+
+        async function loadUsers() {
+            try {
+
+                const response = await fetch('/api/users', {
+                    headers: getAuthHeaders(),
+                });
+                if (!response.ok) {
+                    throw new Error('Could not load users');
+                }
+
+                const data = await response.json();
+                // STORE ALL USERS
+                allUsers = data.users || [];
+                renderUsers(allUsers);
+                updateActiveUserCount(allUsers);
+
+            } catch (err) {
+                console.error('Load users failed', err);
+                setStatus('Failed to load users.', 'error');
+            }
+        }
+
+        function escapeHtml(value) {
+            return String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function openDeleteConfirm(id) {
+            pendingDeleteUserId = id;
+            confirmBackdrop.classList.add('open');
+            confirmClose.focus();
+        }
+
+        function closeDeleteConfirm() {
+            pendingDeleteUserId = null;
+            confirmBackdrop.classList.remove('open');
+        }
+
+        async function deleteUser(id) {
+            openDeleteConfirm(id);
+        }
+
+        async function confirmDeleteUser() {
+            if (!pendingDeleteUserId) return;
+            try {
+                const response = await fetch(`/api/users/${pendingDeleteUserId}`, {
+                    method: 'DELETE',
+                    headers: getAuthHeaders(),
+                });
+                closeDeleteConfirm();
+                if (!response.ok) {
+                    const data = await response.json();
+                    throw new Error(data.error || 'Delete failed');
+                }
+                showToast('User deleted successfully.', 'success');
+                //setStatus('User deleted successfully.', 'success');
+                loadUsers();
+            } catch (err) {
+                closeDeleteConfirm();
+                console.error('Delete user error', err);
+                //setStatus(err.message || 'Delete failed', 'error');
+            }
+        }
+
+        async function toggleActive(id, nextState, fullName, email, username, role, phone) {
+            try {
+                const response = await fetch(`/api/users/${id}`, {
+                    method: 'PUT',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({
+                        full_name: fullName,
+                        email,
+                        username,
+                        phone,
+                        role,
+                        is_active: nextState,
+                    }),
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || 'Update failed');
+                showToast(`User ${nextState ? 'enabled' : 'disabled'} successfully.`, 'success');
+                loadUsers();
+            } catch (err) {
+                console.error('Toggle active failed', err);
+                setStatus(err.message || 'Could not update status', 'error');
+            }
+        }
+
+        async function submitUserForm(event) {
+            event.preventDefault();
+            const id = editUserId.value;
+            const payload = {
+                full_name: userFullName.value,
+                email: userEmail.value,
+                username: userUsername.value,
+                phone: userPhone.value,
+                role: userRole.value,
+                is_active: Number(userActive.value),
+            };
+
+            if (userPassword.value) {
+                if (!userConfirmPassword.value) {
+                    //setStatus('Please confirm the password.', 'error');
+                    showToast('Please confirm the password.', 'error');
+                    return;
+                }
+                if (userPassword.value !== userConfirmPassword.value) {
+                    //setStatus('Passwords do not match.', 'error');
+                    showToast('Passwords do not match.', 'error');
+                    return;
+                }
+                payload.password = userPassword.value;
+                payload.confirm_password = userConfirmPassword.value;
+            } else if (!editUserId.value) {
+                //setStatus('Password is required when creating a new user.', 'error');
+                showToast('Password is required when creating a new user.', 'error');
+                return;
+            }
+            try {
+                const response = await fetch(id ? `/api/users/${id}` : '/api/users', {
+                    method: id ? 'PUT' : 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify(payload),
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.error || 'Save failed');
+                }
+                showToast(data.message || 'User saved successfully.', 'success');
+                //setStatus(data.message || 'User saved successfully.', 'success');
+                await loadUsers();
+                closeModal();
+                showSection('users');
+            } catch (err) {
+                console.error('Save user failed', err);
+                //setStatus(err.message || 'Unable to save user', 'error');
+                showToast(err.message || 'Unable to save user', 'error');
+            }
+        }
+
+        function resetForm() {
+            editUserId.value = '';
+            userFullName.value = '';
+            userEmail.value = '';
+            userUsername.value = '';
+            userPhone.value = '';
+            userRole.value = 'student';
+            userActive.value = '1';
+            userPassword.value = '';
+            userConfirmPassword.value = '';
+            modalTitle.textContent = 'Add User';
+            setStatus('', '');
+        }
+
+        userForm.addEventListener('submit', submitUserForm);
+        confirmCancel.addEventListener('click', closeDeleteConfirm);
+        confirmClose.addEventListener('click', closeDeleteConfirm);
+        confirmBackdrop.addEventListener('click', (event) => {
+            if (event.target === confirmBackdrop) closeDeleteConfirm();
+        });
+        confirmDeleteButton.addEventListener('click', confirmDeleteUser);
+
+        // SEARCH USER
+        searchUser.addEventListener('keyup', () => {
+
+            const keyword = searchUser.value.toLowerCase();
+            const filteredUsers = allUsers.filter(user => {
+                return (
+                    (user.full_name || '').toLowerCase().includes(keyword) ||
+                    (user.email || '').toLowerCase().includes(keyword) ||
+                    (user.username || '').toLowerCase().includes(keyword) ||
+                    (user.phone || '').toLowerCase().includes(keyword) ||
+                    (user.role || '').toLowerCase().includes(keyword)
+                );
+
+            });
+
+            renderUsers(filteredUsers);
+
+        });
+        showSection('dashboard');
+        loadUsers();
+
+        logoutButton.addEventListener('click', () => {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        });
+    </script>
+</body>
+
+</html>
